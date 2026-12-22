@@ -6,63 +6,121 @@
 <title>Portal eRPH</title>
 <meta name="robots" content="noindex">
 <script>
-(function () {
-  var segments = window.location.pathname.split('/').filter(function (s) { return s !== ''; });
-  if (segments.length !== 1) return;
-  var seg = '';
-  try { seg = decodeURIComponent(segments[0]); } catch (e) { seg = segments[0]; }
-  // Jangan alihkan laluan projek /-/... atau fail sebenar (ada titik, cth favicon.ico)
-  if (seg === '-' || seg.indexOf('.') !== -1) return;
-  if (!/^[A-Za-z0-9][A-Za-z0-9-]{1,30}$/.test(seg)) return;
+// Link rasmi sekolah: portal-erph.github.io/KODSEKOLAH (huruf besar)
+// Link pemilik: portal-erph.github.io/pemilik
+// Halaman ini memuat shell app sebenar dari /-/ tanpa menukar URL pendek.
+window.__ERPH_SEG__ = (function () {
+  var segments = window.location.pathname.split('/').filter(Boolean);
+  if (segments.length !== 1) return '';
+  var seg = segments[0];
+  try { seg = decodeURIComponent(seg); } catch (e) {}
+  if (seg === '-' || seg.indexOf('.') !== -1) return '';
+  if (!/^[A-Za-z0-9][A-Za-z0-9-]{1,30}$/.test(seg)) return '';
   var params = new URLSearchParams(window.location.search);
+  var adaParamLama = params.has('sekolah');
   params.delete('sekolah');
   var qs = params.toString();
-  var target = '/-/?sekolah=' + encodeURIComponent(seg)
-    + (qs ? '&' + qs : '')
-    + (window.location.hash || '');
-  window.location.replace(target);
+  var bersih = seg;
+  if (seg.toLowerCase() === 'pemilik') bersih = 'pemilik';
+  else if (/\d/.test(seg)) bersih = seg.toUpperCase();
+  else bersih = seg.toLowerCase();
+  var adaSlashAkhir = /\/$/.test(window.location.pathname);
+  if (bersih !== seg || adaSlashAkhir || adaParamLama) {
+    window.location.replace('/' + encodeURIComponent(bersih) + (qs ? '?' + qs : '') + (window.location.hash || ''));
+    return '';
+  }
+  document.documentElement.className += ' memuat';
+  return seg;
 })();
 </script>
 <style>
-  * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-         font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-         background: linear-gradient(160deg, #064e3b, #059669); padding: 20px; }
-  .kad { background: #fff; border-radius: 18px; padding: 34px 30px; max-width: 420px; width: 100%;
-         box-shadow: 0 20px 50px rgba(0,0,0,.28); text-align: center; }
-  h1 { margin: 0 0 6px; font-size: 1.55rem; color: #064e3b; }
-  p { margin: 0 0 20px; color: #475569; line-height: 1.55; }
-  label { display: block; text-align: left; font-weight: 600; color: #334155; margin-bottom: 6px; font-size: .92rem; }
-  input { width: 100%; padding: 13px 14px; font-size: 1.05rem; border: 2px solid #cbd5e1; border-radius: 12px;
-          text-transform: uppercase; letter-spacing: .04em; }
-  input:focus { outline: none; border-color: #059669; }
-  button { width: 100%; margin-top: 14px; padding: 13px; font-size: 1.02rem; font-weight: 700; color: #fff;
-           background: #059669; border: 0; border-radius: 12px; cursor: pointer; }
-  button:hover { background: #047857; }
-  .contoh { margin: 16px 0 0; font-size: .88rem; color: #64748b; }
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:linear-gradient(160deg,#064e3b,#059669);padding:20px}
+.kad{background:#fff;border-radius:18px;padding:34px 30px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.28);text-align:center}
+h1{margin:0 0 6px;font-size:1.55rem;color:#064e3b}p{margin:0 0 20px;color:#475569;line-height:1.55}
+label{display:block;text-align:left;font-weight:600;color:#334155;margin-bottom:6px;font-size:.92rem}
+input{width:100%;padding:13px 14px;font-size:1.05rem;border:2px solid #cbd5e1;border-radius:12px;text-transform:uppercase;letter-spacing:.04em}
+input:focus{outline:none;border-color:#059669}
+button{width:100%;margin-top:14px;padding:13px;font-size:1.02rem;font-weight:700;color:#fff;background:#059669;border:0;border-radius:12px;cursor:pointer}
+button:hover{background:#047857}.contoh{margin:16px 0 0;font-size:.88rem;color:#64748b}
+#memuat{display:none;color:#fff;text-align:center;font-size:1.05rem;line-height:1.6}
+html.memuat .kad{display:none}html.memuat #memuat{display:block}
 </style>
 </head>
 <body>
-  <main class="kad">
-    <h1>Portal eRPH</h1>
-    <p>Masukkan kod sekolah untuk membuka portal sekolah anda.</p>
-    <form id="borang">
-      <label for="kod">Kod sekolah</label>
-      <input id="kod" name="kod" autocomplete="off" autocapitalize="characters" spellcheck="false"
-             placeholder="cth: JBA4015" required>
-      <button type="submit">Buka Portal Sekolah</button>
-    </form>
-    <p class="contoh">Atau buka terus: portal-erph.github.io/<b>KODSEKOLAH</b></p>
-  </main>
+<div id="memuat">Memuatkan portal&hellip;<br><small>Sila tunggu sebentar</small></div>
+<main class="kad">
+<h1>Portal eRPH</h1>
+<p>Masukkan kod sekolah untuk membuka portal sekolah anda.</p>
+<form id="borang">
+<label for="kod">Kod sekolah</label>
+<input id="kod" name="kod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="cth: JBA4015" required>
+<button type="submit">Buka Portal Sekolah</button>
+</form>
+<p class="contoh">Atau buka terus: portal-erph.github.io/<b>KODSEKOLAH</b></p>
+</main>
 <script>
-document.getElementById('borang').addEventListener('submit', function (ev) {
-  ev.preventDefault();
-  var v = document.getElementById('kod').value.trim().replace(/\s+/g, '');
-  if (!/^[A-Za-z0-9][A-Za-z0-9-]{1,30}$/.test(v)) return;
-  // Kod sekolah (ada digit) huruf besar; nama link khas huruf kecil
-  v = /\d/.test(v) ? v.toUpperCase() : v.toLowerCase();
-  window.location.href = '/' + encodeURIComponent(v);
-});
+(function () {
+  var borang = document.getElementById('borang');
+  if (borang) borang.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var v = document.getElementById('kod').value.trim().replace(/\s+/g, '');
+    if (!/^[A-Za-z0-9][A-Za-z0-9-]{1,30}$/.test(v)) return;
+    v = /\d/.test(v) ? v.toUpperCase() : v.toLowerCase();
+    window.location.href = '/' + encodeURIComponent(v);
+  });
+  if (!window.__ERPH_SEG__) return;
+  function ralat() {
+    document.documentElement.className = '';
+    document.body.innerHTML = '<main class="kad"><h1>Portal eRPH</h1><p>Portal tidak dapat dimuatkan buat masa ini. Sila semak sambungan internet dan cuba lagi.</p><button type="button" onclick="window.location.reload()">Cuba Lagi</button></main>';
+  }
+  function aktifkanSkrip(senarai, i) {
+    if (i >= senarai.length) {
+      document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true }));
+      window.dispatchEvent(new Event('load'));
+      return;
+    }
+    var lama = senarai[i];
+    var baru = document.createElement('script');
+    for (var a = 0; a < lama.attributes.length; a++) {
+      var at = lama.attributes[a];
+      if (at.name === 'async' || at.name === 'defer') continue;
+      baru.setAttribute(at.name, at.value);
+    }
+    if (lama.src) {
+      baru.onload = function () { aktifkanSkrip(senarai, i + 1); };
+      baru.onerror = function () { aktifkanSkrip(senarai, i + 1); };
+      lama.parentNode.replaceChild(baru, lama);
+    } else {
+      baru.textContent = lama.textContent;
+      lama.parentNode.replaceChild(baru, lama);
+      aktifkanSkrip(senarai, i + 1);
+    }
+  }
+  fetch('/-/index.html', { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      doc.querySelectorAll('[href],[src]').forEach(function (el) {
+        ['href', 'src'].forEach(function (attr) {
+          var v = el.getAttribute(attr);
+          if (!v) return;
+          if (/^(https?:)?\/\//i.test(v) || /^(#|data:|mailto:|tel:|javascript:)/i.test(v) || v.charAt(0) === '/') return;
+          el.setAttribute(attr, '/-/' + v.replace(/^\.\//, ''));
+        });
+      });
+      document.title = doc.title || 'Portal eRPH';
+      document.head.innerHTML = doc.head.innerHTML;
+      document.body.className = doc.body.className || '';
+      document.body.removeAttribute('style');
+      if (doc.body.getAttribute('style')) document.body.setAttribute('style', doc.body.getAttribute('style'));
+      document.body.innerHTML = doc.body.innerHTML;
+      document.documentElement.className = '';
+      var skrip = Array.prototype.slice.call(document.querySelectorAll('script'));
+      aktifkanSkrip(skrip, 0);
+    })
+    .catch(ralat);
+})();
 </script>
 </body>
 </html>
