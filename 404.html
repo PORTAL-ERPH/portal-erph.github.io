@@ -116,7 +116,7 @@ html.memuat .kad{display:none}html.memuat #memuat{display:block}
       if (doc.body.getAttribute('style')) document.body.setAttribute('style', doc.body.getAttribute('style'));
       document.body.innerHTML = doc.body.innerHTML;
       document.documentElement.className = '';
-      var skrip = Array.prototype.slice.call(document.querySelectorAll('script'));
+      var skrip = Array.prototype.slice.call(document.querySelectorAll('script')); skrip.sort(function(a,b){ var ga=(a.src||'').indexOf('accounts.google.com/gsi/client')>-1?1:0; var gb=(b.src||'').indexOf('accounts.google.com/gsi/client')>-1?1:0; return ga-gb; });
       aktifkanSkrip(skrip, 0);
     })
     .catch(ralat);
